@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deadtoll: a co-op dungeon roguelite</title>
+<meta name="description" content="A co-op dungeon roguelite for one to five players. Play in the browser or download it for Windows.">
+<link rel="icon" href="img/skull.png">
+<style>
+  @font-face { font-family: 'Grenze Gotisch'; src: url('fonts/GrenzeGotisch.ttf'); }
+  @font-face { font-family: 'Cinzel'; src: url('fonts/Cinzel.ttf'); }
+  html { background: #07080c; color: #c9c2b0; font: 18px/1.6 Georgia, serif; }
+  body { margin: 0; }
+  header { position: relative; height: min(94vh, 75vw); min-height: 520px; display: flex; flex-direction: column; justify-content: flex-start;
+    align-items: center; text-align: center; background: #07080c url('img/camp.jpg') center bottom / cover no-repeat; }
+  header::after { content: ""; position: absolute; inset: auto 0 0 0; height: 22%; background: linear-gradient(transparent, #07080c); }
+  header > * { position: relative; z-index: 1; }
+  h1 { margin: 3vh 0 0; font: 600 clamp(64px, 11vw, 120px)/1 'Grenze Gotisch', Georgia, serif; color: #ecc878;
+    text-shadow: 0 4px 0 #1a1208, 0 0 30px #000; }
+  header p { margin: 4px 16px; text-shadow: 0 1px 4px #000, 0 0 12px #000; }
+  nav { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: auto; padding: 0 16px 5vh; }
+  nav a { font: 600 19px 'Cinzel', Georgia, serif; color: #e9e1cc; text-decoration: none; background: #15161ce6;
+    border: 2px solid #6b5a33; padding: 12px 26px; min-width: 240px; box-sizing: border-box; }
+  nav a:hover, nav a:focus-visible { border-color: #ecc878; box-shadow: 0 0 16px #ecc87880; }
+  main { max-width: 60rem; margin: 0 auto; padding: 0 20px 40px; }
+  h2 { font: 600 30px 'Grenze Gotisch', Georgia, serif; color: #ecc878; margin: 40px 0 8px; }
+  a { color: #d8b25a; }
+  img.shot { width: 100%; height: auto; border: 1px solid #6b5a33; margin: 8px 0; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr)); gap: 14px; }
+  footer { border-top: 1px solid #2a2618; padding-top: 16px; margin-top: 40px; font-size: 15px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Deadtoll</h1>
+  <p>A co-op dungeon roguelite for one to five players.</p>
+  <nav>
+    <a href="play/">Play in the browser</a>
+    <a href="https://github.com/Gevrai/deadtoll-builds/releases/latest/download/Deadtoll-windows.zip">Download for Windows</a>
+  </nav>
+</header>
+<main>
+  <h2>The valleys are not quiet</h2>
+  <p>Start at level one, pick a Warden, a Mender or an Arcanist, and fight your way through together. Each
+  level-up deals you cards to build your character from, so no two runs play alike. Friends can share a screen
+  or join your game from their own computer, and bots can fill the empty seats.</p>
+  <div class="two">
+    <img class="shot" src="img/valleys.jpg" alt="A Warden on a torch-lit path between steep hills" loading="lazy">
+    <img class="shot" src="img/ford.jpg" alt="A Warden fighting skeletons beside a river at night" loading="lazy">
+  </div>
+  <h2>What you need</h2>
+  <p><b>Browser:</b> a computer with a recent Chrome, Edge or Firefox (WebGL 2), keyboard and mouse or a
+  controller. The first visit is a large download (60 MB or more). Phones are not supported.</p>
+  <p><b>Windows:</b> Windows 10 or 11, 64-bit, and a graphics card with up-to-date drivers. Unzip and run
+  Deadtoll.exe. Windows may warn you because the program is not code-signed:
+  <a href="https://github.com/Gevrai/deadtoll-builds#windows-protected-your-pc">what that means</a>.</p>
+  <footer>
+    <a href="https://github.com/Gevrai/deadtoll-builds/releases">All downloads and checksums</a> ·
+    <a href="play/licenses/index.html">Credits and licences</a>
+  </footer>
+</main>
+</body>
+</html>
