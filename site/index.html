@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deadtoll: a co-op dungeon roguelite</title>
-<meta name="description" content="A co-op dungeon roguelite for one to five players. Play in the browser or download it for Windows.">
+<meta name="description" content="A co-op dungeon roguelite for one to five players. Play in the browser, or download it for Windows or Linux.">
 <link rel="icon" href="img/skull.png">
 <style>
   @font-face { font-family: 'Grenze Gotisch'; src: url('fonts/GrenzeGotisch.ttf'); }
@@ -18,10 +18,11 @@
   h1 { margin: 3vh 0 0; font: 600 clamp(64px, 11vw, 120px)/1 'Grenze Gotisch', Georgia, serif; color: #ecc878;
     text-shadow: 0 4px 0 #1a1208, 0 0 30px #000; }
   header p { margin: 4px 16px; text-shadow: 0 1px 4px #000, 0 0 12px #000; }
-  nav { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: auto; padding: 0 16px 5vh; }
+  nav { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; align-self: stretch; margin-top: auto; padding: 0 16px 5vh; }
   nav a { font: 600 19px 'Cinzel', Georgia, serif; color: #e9e1cc; text-decoration: none; background: #15161ce6;
-    border: 2px solid #6b5a33; padding: 12px 26px; min-width: 240px; box-sizing: border-box; }
+    border: 2px solid #6b5a33; padding: 12px 8px; width: 310px; max-width: 100%; box-sizing: border-box; }
   nav a:hover, nav a:focus-visible { border-color: #ecc878; box-shadow: 0 0 16px #ecc87880; }
+  nav a.yours { border-color: #ecc878; color: #ecc878; box-shadow: 0 0 10px #ecc87859; }
   main { max-width: 60rem; margin: 0 auto; padding: 0 20px 40px; }
   h2 { font: 600 30px 'Grenze Gotisch', Georgia, serif; color: #ecc878; margin: 40px 0 8px; }
   a { color: #d8b25a; }
@@ -36,7 +37,8 @@
   <p>A co-op dungeon roguelite for one to five players.</p>
   <nav>
     <a href="play/">Play in the browser</a>
-    <a href="https://github.com/Gevrai/deadtoll-builds/releases/latest/download/Deadtoll-windows.zip">Download for Windows</a>
+    <a data-os="windows" href="https://github.com/Gevrai/deadtoll-builds/releases/latest/download/Deadtoll-windows.zip">Download for Windows</a>
+    <a data-os="linux" href="https://github.com/Gevrai/deadtoll-builds/releases/latest/download/Deadtoll-linux.tar.gz">Download for Linux</a>
   </nav>
 </header>
 <main>
@@ -54,10 +56,22 @@
   <p><b>Windows:</b> Windows 10 or 11, 64-bit, and a graphics card with up-to-date drivers. Unzip and run
   Deadtoll.exe. Windows may warn you because the program is not code-signed:
   <a href="https://github.com/Gevrai/deadtoll-builds#windows-protected-your-pc">what that means</a>.</p>
+  <p><b>Linux:</b> 64-bit x86, glibc 2.31 or newer (Ubuntu 20.04, Debian 11, Fedora 32 or later) and a Vulkan
+  driver. Unpack and run Deadtoll/deadtoll:
+  <a href="https://github.com/Gevrai/deadtoll-builds#download-for-linux">details</a>.</p>
+  <p>Windows and Linux downloads play with each other on the same network. They cannot join games of the
+  browser version.</p>
   <footer>
     <a href="https://github.com/Gevrai/deadtoll-builds/releases">All downloads and checksums</a> ·
     <a href="play/licenses/index.html">Credits and licences</a>
   </footer>
 </main>
+<script>
+  // Marks the download for the visitor's own system. Both buttons are there either way.
+  const system = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+  const own = /android|iphone|ipad|cros/i.test(navigator.userAgent) ? null
+    : /^win/i.test(system) ? 'windows' : /^linux/i.test(system) ? 'linux' : null;
+  if (own) document.querySelector(`a[data-os="${own}"]`)?.classList.add('yours');
+</script>
 </body>
 </html>

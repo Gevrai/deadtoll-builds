@@ -1,5 +1,5 @@
 # Publishes what the game's repository pushed to an incoming/<version>-… branch: the GitHub Release with the
-# Windows zip, the site with the browser build on GitHub Pages. Then the branch is deleted.
+# Windows and Linux downloads, the site with the browser build on GitHub Pages. Then the branch is deleted.
 # This file is a copy: the original is tools/builds-repo/ in the game's repository.
 name: publish
 on:
@@ -45,6 +45,7 @@ jobs:
     outputs:
       version: ${{ steps.join.outputs.version }}
       windows: ${{ steps.join.outputs.windows }}
+      linux: ${{ steps.join.outputs.linux }}
       web: ${{ steps.join.outputs.web }}
     steps:
       - name: Check the branch name
@@ -63,32 +64,27 @@ jobs:
       - name: Put the files together and check them
         id: join
         run: python3 -I scripts/payload.py join incoming/payload "$RUNNER_TEMP/files" >>"$GITHUB_OUTPUT"
-      - name: Lay out the site
-        if: steps.join.outputs.web == 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/site/play"
-          cp -R site/. "$RUNNER_TEMP/site/"
-          python3 -I -c 'import sys, tarfile; tarfile.open(sys.argv[1]).extractall(sys.argv[2], filter="data")' \
-            "$RUNNER_TEMP/files/Deadtoll-web.tar.gz" "$RUNNER_TEMP/site/play"
-          test -f "$RUNNER_TEMP/site/play/index.html"
-          du -sh "$RUNNER_TEMP/site"
-      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
-        if: steps.join.outputs.web == 'true'
-        with:
-          path: ${{ runner.temp }}/site
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: steps.join.outputs.windows == 'true'
+        if: steps.join.outputs.web == 'true'
         with:
-          name: windows
+          name: web
+          path: ${{ runner.temp }}/files/Deadtoll-web.tar.gz
+          compression-level: 0
+          retention-days: 1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.join.outputs.windows == 'true' || steps.join.outputs.linux == 'true'
+        with:
+          name: downloads
           path: |
             ${{ runner.temp }}/files/Deadtoll-windows.zip
+            ${{ runner.temp }}/files/Deadtoll-linux.tar.gz
             ${{ runner.temp }}/files/SHA256SUMS.txt
           compression-level: 0
           retention-days: 1
 
   release:
     needs: verify
-    if: needs.verify.outputs.windows == 'true'
+    if: needs.verify.outputs.windows == 'true' || needs.verify.outputs.linux == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -102,7 +98,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: windows
+          name: downloads
           path: files
       - name: Create the release
         env:
@@ -110,13 +106,14 @@ jobs:
           VERSION: ${{ needs.verify.outputs.version }}
         run: scripts/release.sh "$VERSION" files "$GITHUB_SHA"
 
-  # After the release, so that the page's download link leads somewhere.
+  # After the release, so that the page's download links lead somewhere.
   pages:
     needs: [verify, release]
     if: ${{ !cancelled() && needs.verify.outputs.web == 'true' && needs.release.result != 'failure' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
+      contents: read
       pages: write
       id-token: write
     concurrency:
@@ -126,6 +123,27 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web
+          path: files
+      - name: Lay out the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/site/play"
+          cp -R site/. "$RUNNER_TEMP/site/"
+          python3 -I -c 'import sys, tarfile; tarfile.open(sys.argv[1]).extractall(sys.argv[2], filter="data")' \
+            files/Deadtoll-web.tar.gz "$RUNNER_TEMP/site/play"
+          test -f "$RUNNER_TEMP/site/play/index.html"
+          scripts/links.sh "$RUNNER_TEMP/site/index.html"
+          du -sh "$RUNNER_TEMP/site"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ${{ runner.temp }}/site
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 

@@ -14,7 +14,7 @@ import re
 import sys
 
 PART = 45 * 1024 * 1024
-NAMES = {"Deadtoll-windows.zip": "windows", "Deadtoll-web.tar.gz": "web"}
+NAMES = {"Deadtoll-windows.zip": "windows", "Deadtoll-linux.tar.gz": "linux", "Deadtoll-web.tar.gz": "web"}
 VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.]+)?")
 # The private repo's inputs and this repo's scripts agree on it.
 
